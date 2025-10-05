@@ -1,11 +1,13 @@
 import { Settings, HelpCircle, Info, LogOut } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { toast } from "@/hooks/use-toast";
 
 interface HamburgerMenuProps {
   open: boolean;
@@ -19,6 +21,19 @@ const menuItems = [
 ];
 
 export function HamburgerMenu({ open, onOpenChange }: HamburgerMenuProps) {
+  const { signOut } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await signOut();
+    onOpenChange(false);
+    toast({
+      title: "Logged out",
+      description: "You have been successfully logged out",
+    });
+    navigate("/login");
+  };
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="left" className="w-64">
@@ -45,10 +60,7 @@ export function HamburgerMenu({ open, onOpenChange }: HamburgerMenuProps) {
           <div className="border-t my-2" />
           
           <button
-            onClick={() => {
-              // Handle logout
-              onOpenChange(false);
-            }}
+            onClick={handleLogout}
             className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-muted transition-colors text-destructive"
           >
             <LogOut className="h-5 w-5" />
