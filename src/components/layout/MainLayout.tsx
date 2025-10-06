@@ -2,6 +2,7 @@ import { ReactNode, useState } from "react";
 import { Header } from "./Header";
 import { BottomTabBar } from "./BottomTabBar";
 import { HamburgerMenu } from "./HamburgerMenu";
+import { OfflineIndicator } from "@/components/ui/offline-indicator";
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -21,6 +22,7 @@ export function MainLayout({ children, title }: MainLayoutProps) {
       </main>
       
       <BottomTabBar />
+      <OfflineIndicator />
     </div>
   );
 }
