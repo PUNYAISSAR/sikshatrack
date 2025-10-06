@@ -13,6 +13,8 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      "react": path.resolve(__dirname, "./node_modules/react"),
+      "react-dom": path.resolve(__dirname, "./node_modules/react-dom"),
     },
     dedupe: ["react", "react-dom"],
   },
@@ -20,6 +22,7 @@ export default defineConfig(({ mode }) => ({
     include: [
       "react",
       "react-dom",
+      "react/jsx-runtime",
       "@radix-ui/react-toast",
       "@radix-ui/react-tooltip",
       "@radix-ui/react-dialog",
@@ -36,5 +39,13 @@ export default defineConfig(({ mode }) => ({
       "@radix-ui/react-scroll-area",
       "@radix-ui/react-separator",
     ],
+    esbuildOptions: {
+      target: 'esnext',
+    },
+  },
+  build: {
+    commonjsOptions: {
+      include: [/node_modules/],
+    },
   },
 }));
