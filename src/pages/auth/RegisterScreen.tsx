@@ -9,6 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "@/hooks/use-toast";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Progress } from "@/components/ui/progress";
+import { FaceCapture } from "@/components/auth/FaceCapture";
+import { supabase } from "@/integrations/supabase/client";
 
 type UserRole = "admin" | "teacher" | "student";
 
@@ -26,6 +28,7 @@ export default function RegisterScreen() {
   const [phone, setPhone] = useState("");
   const [schoolCode, setSchoolCode] = useState("");
   const [role, setRole] = useState<UserRole>("student");
+  const [faceData, setFaceData] = useState<any>(null);
 
   useEffect(() => {
     if (user) {
@@ -33,7 +36,8 @@ export default function RegisterScreen() {
     }
   }, [user, navigate]);
 
-  const progress = (step / 3) * 100;
+  const totalSteps = (role === "student" || role === "teacher") ? 4 : 3;
+  const progress = (step / totalSteps) * 100;
 
   const handleNext = () => {
     if (step === 1) {
@@ -63,6 +67,23 @@ export default function RegisterScreen() {
 
   const handleBack = () => {
     setStep(step - 1);
+  };
+
+  const handleFaceCapture = (capturedFaceData: any) => {
+    setFaceData(capturedFaceData);
+    toast({
+      title: "Success",
+      description: "Face captured successfully!",
+    });
+  };
+
+  const handleSkipFaceCapture = () => {
+    setFaceData(null);
+    toast({
+      title: "Skipped",
+      description: "You can add face data later from your profile settings",
+    });
+    setStep(step + 1);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -110,13 +131,30 @@ export default function RegisterScreen() {
         description: error.message,
         variant: "destructive",
       });
-    } else {
-      toast({
-        title: "Success",
-        description: "Account created successfully! Please check your email to verify your account.",
-      });
-      navigate("/login");
+      setIsLoading(false);
+      return;
     }
+
+    // If face data was captured, update the profile
+    if (faceData) {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { error: updateError } = await supabase
+          .from("profiles")
+          .update({ face_descriptor: faceData })
+          .eq("id", user.id);
+        
+        if (updateError) {
+          console.error("Error saving face data:", updateError);
+        }
+      }
+    }
+
+    toast({
+      title: "Success",
+      description: "Account created successfully! Please check your email to verify your account.",
+    });
+    navigate("/login");
 
     setIsLoading(false);
   };
@@ -136,7 +174,7 @@ export default function RegisterScreen() {
           <CardHeader>
             <div className="space-y-2">
               <div className="flex justify-between text-sm text-muted-foreground">
-                <span>Step {step} of 3</span>
+                <span>Step {step} of {totalSteps}</span>
                 <span>{Math.round(progress)}%</span>
               </div>
               <Progress value={progress} />
@@ -144,12 +182,14 @@ export default function RegisterScreen() {
             <CardTitle className="mt-4">
               {step === 1 && "Personal Information"}
               {step === 2 && "School Details"}
-              {step === 3 && "Account Credentials"}
+              {step === 3 && (role === "student" || role === "teacher" ? "Face Capture" : "Account Credentials")}
+              {step === 4 && "Account Credentials"}
             </CardTitle>
             <CardDescription>
               {step === 1 && "Tell us about yourself"}
               {step === 2 && "Your school information"}
-              {step === 3 && "Set up your login credentials"}
+              {step === 3 && (role === "student" || role === "teacher" ? "Capture your face for attendance" : "Set up your login credentials")}
+              {step === 4 && "Set up your login credentials"}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -223,7 +263,24 @@ export default function RegisterScreen() {
                 </>
               )}
 
-              {step === 3 && (
+              {step === 3 && (role === "student" || role === "teacher") && (
+                <>
+                  <FaceCapture 
+                    onCapture={handleFaceCapture} 
+                    onSkip={handleSkipFaceCapture}
+                  />
+                  {faceData && (
+                    <Button type="button" onClick={handleNext} className="w-full">
+                      Continue to Account Setup
+                    </Button>
+                  )}
+                  <Button type="button" onClick={handleBack} variant="outline" className="w-full">
+                    Back
+                  </Button>
+                </>
+              )}
+
+              {((step === 3 && role === "admin") || step === 4) && (
                 <>
                   <div className="space-y-2">
                     <Label htmlFor="email">Email *</Label>
