@@ -7,13 +7,24 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { toast } from "@/hooks/use-toast";
-import { Calendar, CheckCircle, XCircle, TrendingUp, Clock } from "lucide-react";
+import { Calendar, CheckCircle, XCircle, TrendingUp, Clock, Camera } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { FacialRecognition } from "@/components/facial-recognition/FacialRecognition";
 
 export default function StudentDashboard() {
   const { user } = useAuth();
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
+
   // Mock data - will be replaced with real data in Phase 6
   const [stats] = useState({
     presentToday: false,
@@ -48,6 +59,10 @@ export default function StudentDashboard() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleMarkAttendance = () => {
+    setIsCameraOpen(true);
   };
 
   if (loading) {
@@ -91,9 +106,28 @@ export default function StudentDashboard() {
                   )}
                 </div>
               </div>
-              <Badge variant={stats.presentToday ? "default" : "destructive"} className="text-base px-4 py-2">
-                {stats.presentToday ? "✓ Marked" : "Not Yet"}
-              </Badge>
+              {stats.presentToday ? (
+                <Badge variant={"default"} className="text-base px-4 py-2">
+                  {"✓ Marked"}
+                </Badge>
+              ) : (
+                <Dialog open={isCameraOpen} onOpenChange={setIsCameraOpen}>
+                  <DialogTrigger asChild>
+                    <Button onClick={handleMarkAttendance}>
+                      <Camera className="mr-2 h-4 w-4" /> Mark Attendance
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Mark Attendance</DialogTitle>
+                      <DialogDescription>
+                        Center your face in the camera to mark your attendance.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <FacialRecognition />
+                  </DialogContent>
+                </Dialog>
+              )}
             </div>
           </CardContent>
         </Card>

@@ -1,7 +1,8 @@
 import { Toaster } from "@/components/ui/toaster";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/contexts/AuthContext";
+import AppDispatcher from "@/pages/AppDispatcher";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 
 // Auth pages
@@ -9,9 +10,9 @@ import LoginScreen from "./pages/auth/LoginScreen";
 import RegisterScreen from "./pages/auth/RegisterScreen";
 
 // Dashboard pages
+import Dashboard from "./pages/Dashboard"; // Replaced StudentDashboard
 import AdminDashboard from "./pages/dashboard/AdminDashboard";
 import TeacherDashboard from "./pages/dashboard/TeacherDashboard";
-import StudentDashboard from "./pages/dashboard/StudentDashboard";
 
 // Attendance pages
 import FaceRecognitionScreen from "./pages/attendance/FaceRecognitionScreen";
@@ -32,27 +33,28 @@ import Settings from "./pages/Settings";
 import Help from "./pages/Help";
 import About from "./pages/About";
 import NotFound from "./pages/NotFound";
+import CreateStudentScreen from "./pages/teacher/CreateStudentScreen";
 
 const App = () => {
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+    <ThemeProvider attribute='class' defaultTheme='system' enableSystem>
       <BrowserRouter>
         <AuthProvider>
           <Toaster />
           <Routes>
               {/* Root redirects to login */}
               <Route path="/" element={<Navigate to="/login" replace />} />
-              
+
               {/* Auth routes */}
               <Route path="/login" element={<LoginScreen />} />
               <Route path="/register" element={<RegisterScreen />} />
               
-              {/* Protected Dashboard routes */}
+              {/* Protected Dashboard route */}
               <Route
                 path="/dashboard"
                 element={
                   <ProtectedRoute>
-                    <StudentDashboard />
+                    <Dashboard />
                   </ProtectedRoute>
                 }
               />
@@ -69,6 +71,14 @@ const App = () => {
                 element={
                   <ProtectedRoute requiredRole="teacher">
                     <TeacherDashboard />
+                  </ProtectedRoute>
+                }
+              />
+               <Route
+                path="/teacher/register-student"
+                element={
+                  <ProtectedRoute requiredRole="teacher">
+                    <CreateStudentScreen />
                   </ProtectedRoute>
                 }
               />

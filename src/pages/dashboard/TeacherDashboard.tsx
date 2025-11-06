@@ -65,27 +65,53 @@ export default function TeacherDashboard() {
           <p className="text-muted-foreground">Manage your classes and track attendance</p>
         </div>
 
-        {/* Quick Mark Attendance Button */}
-        <Card className="bg-gradient-to-br from-primary/10 to-secondary/10 border-primary/20">
-          <CardContent className="pt-6">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-              <div className="space-y-1">
-                <h3 className="text-xl font-semibold">Mark Attendance</h3>
-                <p className="text-sm text-muted-foreground">
-                  Use facial recognition to quickly mark student attendance
-                </p>
-              </div>
-              <Button
-                size="lg"
-                onClick={() => navigate("/attendance/mark")}
-                className="w-full md:w-auto"
-              >
-                <Camera className="mr-2 h-5 w-5" />
-                Start Attendance
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        {/* Quick Actions Grid */}
+        <div className="grid gap-4 md:grid-cols-2">
+            {/* Mark Attendance Card */}
+            <Card className="bg-gradient-to-br from-primary/10 to-secondary/10 border-primary/20">
+              <CardContent className="pt-6">
+                <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <h3 className="text-xl font-semibold">Mark Attendance</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Use facial recognition to quickly mark student attendance
+                    </p>
+                  </div>
+                  <Button
+                    size="lg"
+                    onClick={() => navigate("/attendance/mark")}
+                    className="w-full md:w-auto"
+                  >
+                    <Camera className="mr-2 h-5 w-5" />
+                    Start Attendance
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Register Student Card */}
+            <Card>
+              <CardContent className="pt-6">
+                <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <h3 className="text-xl font-semibold">Register New Student</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Add a new student to your school's roster.
+                    </p>
+                  </div>
+                  <Button
+                    size="lg"
+                    onClick={() => navigate("/teacher/register-student")}
+                    className="w-full md:w-auto"
+                    variant="secondary"
+                  >
+                    <Users className="mr-2 h-5 w-5" />
+                    Register Student
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+        </div>
 
         {/* Stats Grid */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
