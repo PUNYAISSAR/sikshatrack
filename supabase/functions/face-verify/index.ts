@@ -1,5 +1,7 @@
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.0'
+import { Buffer } from "https://deno.land/std@0.177.0/node/buffer.ts";
+
 
 serve(async (req) => {
   try {
@@ -28,26 +30,24 @@ serve(async (req) => {
       throw new Error(`Reference photo not found for user at path: ${referencePhotoPath}.`);
     }
 
-    // --- 4. CALL PYTHON SCRIPT FOR VERIFICATION (Via a separate service) ---
-    // This is where you would call your Python/OpenCV service in a full implementation.
+    // --- 4. CALL PYTHON SCRIPT FOR VERIFICATION ---
+    const referenceImageBase64 = Buffer.from(await photoData.arrayBuffer()).toString('base64');
+    
+    const verificationResponse = await fetch('http://localhost:5000/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            reference_image: referenceImageBase64,
+            new_image: image.split(',')[1] // remove the "data:image/jpeg;base64," part
+        })
+    });
 
-    // --- 5. RETURN THE RESULT (Test Mode for Prototype) ---
-    // To allow for predictable testing, we will simulate the result based on the user's email.
-    // This makes the prototype reviewable without a live OpenCV backend.
-    let match = true;
-    let message = "Face verification successful.";
-
-    // Users with `+fail` in their email address will always fail the check.
-    // e.g., `testuser+fail@example.com`
-    if (user.email?.includes('+fail')) {
-        match = false;
-        message = "Face verification failed (Test Mode).";
+    if (!verificationResponse.ok) {
+        const errorBody = await verificationResponse.json();
+        throw new Error(`Verification service failed: ${errorBody.error}`);
     }
 
-    const responseData = {
-      match: match,
-      message: message,
-    };
+    const responseData = await verificationResponse.json();
 
     return new Response(JSON.stringify(responseData), {
       headers: { 'Content-Type': 'application/json' },

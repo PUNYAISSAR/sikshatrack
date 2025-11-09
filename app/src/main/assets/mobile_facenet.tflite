@@ -1,0 +1,4 @@
+This is a placeholder for the MobileFaceNet TFLite model.
+A real model file would be a binary file.
+You can download a pre-trained MobileFaceNet model from the internet.
+Search for "mobile_facenet.tflite".
